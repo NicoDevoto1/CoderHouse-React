@@ -1,61 +1,53 @@
 // src/components/ListaProductos/ContListaProductos.jsx
 import { useState, useEffect } from 'react';
 import { useParams, NavLink } from 'react-router-dom';
-import { collection, getDocs, query, where } from 'firebase/firestore';
+import { collection, getDocs } from 'firebase/firestore';
 import { baseDeDatos } from '../../firebase/configuracion';
 import ListaProductos from './ListaProductos';
 import { conCargador } from '../../hoc/conCargador';
 
-
-// Decoramos el componente de presentación con nuestro HOC de carga
 const ListaProductosConCargador = conCargador(ListaProductos);
 
 export default function ContListaProductos({ saludo }) {
-  // Estado para guardar la lista de productos
   const [productos, setProductos] = useState([]);
-  // Estado para controlar si la petición asíncrona está en curso
   const [cargando, setCargando] = useState(true);
-
-  // Capturamos el parámetro dinámico de la URL (si estamos filtrando por categoría)
   const { idCategoria } = useParams();
 
-  // useEffect se ejecuta cuando el componente se monta o cuando cambia la categoría
   useEffect(() => {
     setCargando(true);
 
-    // Referencia a la colección 'productos' en Firestore
     const referenciaProductos = collection(baseDeDatos, 'productos');
 
-    // Si existe una categoría en la URL, creamos una consulta filtrada (query)
-    // ⚠️ ATENCIÓN: Usamos 'Categoria' o 'categoria' según como lo tengas guardado en Firebase
-    const consulta = idCategoria
-      ? query(referenciaProductos, where('Categoria', '==', idCategoria))
-      : referenciaProductos;
-
-    // Ejecutamos la promesa para obtener los documentos
-    getDocs(consulta)
+    // Obtenemos todos los productos y filtramos en el cliente ignorando mayúsculas/minúsculas
+    getDocs(referenciaProductos)
       .then((respuesta) => {
-        // Mapeamos los documentos devueltos por Firestore a un formato de objeto JS
         const listaObtenida = respuesta.docs.map((doc) => ({
           id: doc.id,
           ...doc.data()
         }));
-        setProductos(listaObtenida);
+
+        if (idCategoria) {
+          // Filtramos comparando ambas strings en minúsculas
+          const productosFiltrados = listaObtenida.filter((prod) => {
+            const categoriaProd = prod.Categoria || prod.categoria || '';
+            return categoriaProd.toLowerCase() === idCategoria.toLowerCase();
+          });
+          setProductos(productosFiltrados);
+        } else {
+          setProductos(listaObtenida);
+        }
       })
       .catch((error) => {
         console.error("Error al obtener los productos:", error);
       })
       .finally(() => {
-        // Finally se ejecuta independientemente de si la promesa tuvo éxito o falló
         setCargando(false);
       });
   }, [idCategoria]);
 
-  // TODO EL JSX DEBE IR ADENTRO DEL RETURN
   return (
     <section className="max-w-7xl mx-auto px-4 py-8">
-      
-      {/* 1. Banner de Bienvenida (Solo visible en la página principal, cuando no hay categoría seleccionada) */}
+      {/* Banner de Bienvenida solo en el inicio */}
       {!idCategoria && (
         <div className="bg-gradient-to-r from-slate-900 to-slate-800 text-white rounded-3xl p-8 md:p-12 mb-10 shadow-lg flex flex-col items-start gap-4">
           <span className="bg-emerald-500/20 text-emerald-400 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
@@ -70,7 +62,7 @@ export default function ContListaProductos({ saludo }) {
         </div>
       )}
 
-      {/* 2. Botones de Filtrado Rápido por Categoría */}
+      {/* Botones de Filtrado */}
       <div className="flex items-center justify-center gap-3 mb-8 flex-wrap">
         <NavLink
           to="/"
@@ -98,7 +90,7 @@ export default function ContListaProductos({ saludo }) {
           Tecnología
         </NavLink>
         <NavLink
-          to="/category/ropa"
+          to="/category/calzado"
           className={({ isActive }) =>
             `px-5 py-2 rounded-full font-medium text-sm transition ${
               isActive
@@ -107,7 +99,20 @@ export default function ContListaProductos({ saludo }) {
             }`
           }
         >
-          Ropa
+          Calzado
+        </NavLink>
+
+        <NavLink
+          to="/category/indumentaria femenina"
+          className={({ isActive }) =>
+            `px-5 py-2 rounded-full font-medium text-sm transition ${
+              isActive
+                ? 'bg-emerald-600 text-white shadow-sm'
+                : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+            }`
+          }
+        >
+          Indumentaria femenina
         </NavLink>
       </div>
 
@@ -115,7 +120,6 @@ export default function ContListaProductos({ saludo }) {
         {saludo} {idCategoria && `- ${idCategoria.toUpperCase()}`}
       </h1>
 
-      {/* 3. Pasamos el estado de carga y la lista obtenida al componente envuelto */}
       <ListaProductosConCargador estaCargando={cargando} productos={productos} />
     </section>
   );
