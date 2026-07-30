@@ -5,6 +5,7 @@ import ContListaProductos from './components/ListaProductos/ContListaProductos';
 import ContDetalleProducto from './components/DetalleProducto/ContDetalleProducto';
 import FormularioCheckout from './components/FinalizarCompra/FormularioCheckout';
 import Carrito from './components/Carrito/Carrito';
+import Footer from './components/Navegacion/Footer';
 
 export default function App() {
   return (
@@ -33,6 +34,8 @@ export default function App() {
               <Route path="/cart" element={<Carrito />} />
             </Routes>
           </main>
+          {/*Coloco el footer por debajo de la pagina, fuera del main*/}
+          <Footer/>
         </div>
       </BrowserRouter>
     </ProveedorCarrito>

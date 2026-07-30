@@ -19,7 +19,7 @@ export default function BarraNavegacion() {
           <NavLink to="/" className={({ isActive }) => isActive ? estiloActivo : estiloPorDefecto}>
             Inicio
           </NavLink>
-          <NavLink to="/category/tecnologia" className={({ isActive }) => isActive ? estiloActivo : estiloPorDefecto}>
+          <NavLink to="/category/Tecnologia" className={({ isActive }) => isActive ? estiloActivo : estiloPorDefecto}>
             Tecnología
           </NavLink>
           <NavLink to="/category/ropa" className={({ isActive }) => isActive ? estiloActivo : estiloPorDefecto}>
